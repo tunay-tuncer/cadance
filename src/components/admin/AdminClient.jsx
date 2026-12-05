@@ -1,11 +1,12 @@
+"use client";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Helmet } from "react-helmet-async";
-import { Link } from "react-router";
+import Link from "next/link";
 import { Auth0Provider, useAuth0 } from "@auth0/auth0-react";
 import { createClient } from "@supabase/supabase-js";
-import supabaseClient from "../config/supabaseClient";
-import styles from "../styles/Admin.module.css";
-import logo from "../assets/LogoBluePNG.png";
+import supabaseClient from "../../config/supabaseClient";
+import styles from "../../styles/Admin.module.css";
+import logo from "../../assets/LogoBluePNG.png";
 import {
     FaArrowDown,
     FaArrowLeft,
@@ -21,22 +22,24 @@ import {
     FaXmark,
 } from "react-icons/fa6";
 
-const AUTH0_DOMAIN = import.meta.env.VITE_AUTH0_DOMAIN || "";
-const AUTH0_CLIENT_ID = import.meta.env.VITE_AUTH0_CLIENT_ID || "";
-const AUTH0_AUDIENCE = import.meta.env.VITE_AUTH0_AUDIENCE || "";
+const logoSrc = typeof logo === "string" ? logo : logo.src;
+
+const AUTH0_DOMAIN = process.env.NEXT_PUBLIC_AUTH0_DOMAIN || "";
+const AUTH0_CLIENT_ID = process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID || "";
+const AUTH0_AUDIENCE = process.env.NEXT_PUBLIC_AUTH0_AUDIENCE || "";
 const USE_AUTH0_SUPABASE_JWT =
     Boolean(AUTH0_AUDIENCE) ||
-    import.meta.env.VITE_SUPABASE_USE_AUTH0_JWT === "true";
+    process.env.NEXT_PUBLIC_SUPABASE_USE_AUTH0_JWT === "true";
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
 const CLOUDINARY_CLOUD_NAME =
-    import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || "dabmjz0xr";
+    process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dabmjz0xr";
 const CLOUDINARY_UPLOAD_PRESET =
-    import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || "";
+    process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "";
 
-const ALLOWED_ADMIN_EMAILS = (import.meta.env.VITE_ADMIN_EMAILS || "")
+const ALLOWED_ADMIN_EMAILS = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || "")
     .split(",")
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean);
@@ -92,7 +95,7 @@ const AdminDashboard = () => {
 
     const [projects, setProjects] = useState([]);
     const [loadingProjects, setLoadingProjects] = useState(false);
-    const [categoryFilter, setCategoryFilter] = useState("all"); // 'all' | 'architecture' | 'product'
+    const [categoryFilter, setCategoryFilter] = useState("all");
     const [searchQuery, setSearchQuery] = useState("");
 
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -106,7 +109,7 @@ const AdminDashboard = () => {
     const [dragOverId, setDragOverId] = useState(null);
     const [isReordering, setIsReordering] = useState(false);
 
-    const [toast, setToast] = useState(null); // { type: 'success' | 'error', text: string }
+    const [toast, setToast] = useState(null);
     const [sessionExpired, setSessionExpired] = useState(false);
     const isRedirectingRef = useRef(false);
     const dialogRef = useRef(null);
@@ -135,7 +138,6 @@ const AdminDashboard = () => {
         return () => clearTimeout(timer);
     }, [toast]);
 
-    // Use Auth0 JWT with Supabase when Third-Party Auth is enabled
     const dbClient = useMemo(() => {
         if (!isAuthenticated || !USE_AUTH0_SUPABASE_JWT) {
             return supabaseClient;
@@ -153,7 +155,6 @@ const AdminDashboard = () => {
                         !claims?.__raw ||
                         (claims.exp && claims.exp * 1000 <= Date.now() + 30_000);
                     if (isExpired) {
-                        // Attempt silent refresh before redirecting to login
                         await getAccessTokenSilently({ cacheMode: "off" });
                         claims = await getIdTokenClaims();
                         if (
@@ -219,7 +220,6 @@ const AdminDashboard = () => {
         }
     }, [isAuthorized, fetchProjects]);
 
-    // Sync native <dialog> element with modal state
     useEffect(() => {
         const dialog = dialogRef.current;
         if (!dialog) return;
@@ -322,7 +322,7 @@ const AdminDashboard = () => {
         if (!CLOUDINARY_UPLOAD_PRESET) {
             showToast(
                 "error",
-                "Set VITE_CLOUDINARY_UPLOAD_PRESET in .env to enable direct uploads, or paste Cloudinary URLs below."
+                "Set NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET to enable direct uploads, or paste Cloudinary URLs below."
             );
             event.target.value = "";
             return;
@@ -407,8 +407,7 @@ const AdminDashboard = () => {
             .map((t) => t.trim())
             .filter(Boolean);
 
-        const hasDescription =
-            form.descriptionTr.trim() || form.descriptionEn.trim();
+        const hasDescription = form.descriptionTr.trim() || form.descriptionEn.trim();
 
         const payload = {
             projectName: form.projectName.trim(),
@@ -421,7 +420,7 @@ const AdminDashboard = () => {
             tags,
             description: hasDescription
                 ? {
-                      "Türkçe": form.descriptionTr.trim(),
+                      Türkçe: form.descriptionTr.trim(),
                       English: form.descriptionEn.trim(),
                   }
                 : null,
@@ -429,10 +428,7 @@ const AdminDashboard = () => {
         };
 
         const { error } = editingId
-            ? await dbClient
-                  .from("cadance_projects")
-                  .update(payload)
-                  .eq("id", editingId)
+            ? await dbClient.from("cadance_projects").update(payload).eq("id", editingId)
             : await dbClient.from("cadance_projects").insert([payload]);
 
         setIsSaving(false);
@@ -446,10 +442,7 @@ const AdminDashboard = () => {
             return;
         }
 
-        showToast(
-            "success",
-            editingId ? "Project updated." : "Project added to portfolio."
-        );
+        showToast("success", editingId ? "Project updated." : "Project added to portfolio.");
         closeModal();
         fetchProjects();
     };
@@ -501,7 +494,8 @@ const AdminDashboard = () => {
     }, [projects, categoryFilter, searchQuery]);
 
     const isSearchActive = searchQuery.trim().length > 0;
-    const canDragReorder = !isSearchActive && !isReordering && filteredProjects.length > 1;
+    const canDragReorder =
+        !isSearchActive && !isReordering && filteredProjects.length > 1;
 
     const handleDragStart = (e, projectId) => {
         if (!canDragReorder) return;
@@ -540,7 +534,6 @@ const AdminDashboard = () => {
         const [moved] = visibleList.splice(fromIdx, 1);
         visibleList.splice(toIdx, 0, moved);
 
-        // Assign sequential display_order (1..N) across the reordered list
         const updatedOrders = new Map();
         const changedRows = [];
         visibleList.forEach((item, index) => {
@@ -553,7 +546,6 @@ const AdminDashboard = () => {
 
         if (changedRows.length === 0) return;
 
-        // Optimistically update local state sorted by display_order then id
         setProjects((prev) =>
             prev
                 .map((p) =>
@@ -572,10 +564,7 @@ const AdminDashboard = () => {
         setIsReordering(true);
         const results = await Promise.all(
             changedRows.map(({ id, display_order }) =>
-                dbClient
-                    .from("cadance_projects")
-                    .update({ display_order })
-                    .eq("id", id)
+                dbClient.from("cadance_projects").update({ display_order }).eq("id", id)
             )
         );
         setIsReordering(false);
@@ -594,19 +583,11 @@ const AdminDashboard = () => {
         showToast("success", "Display order updated.");
     };
 
-    const helmetMeta = (
-        <Helmet>
-            <title>Admin | Cadance Studio</title>
-            <meta name="robots" content="noindex, nofollow" />
-        </Helmet>
-    );
-
     if (authLoading || sessionExpired) {
         return (
             <div className={styles.authShell}>
-                {helmetMeta}
                 <div className={styles.authCard}>
-                    <img src={logo} alt="Cadance" className={styles.authLogo} />
+                    <img src={logoSrc} alt="Cadance" className={styles.authLogo} />
                     <p className={styles.mutedText}>
                         {sessionExpired
                             ? "Session expired. Redirecting to login..."
@@ -620,9 +601,8 @@ const AdminDashboard = () => {
     if (!isAuthenticated) {
         return (
             <div className={styles.authShell}>
-                {helmetMeta}
                 <div className={styles.authCard}>
-                    <img src={logo} alt="Cadance" className={styles.authLogo} />
+                    <img src={logoSrc} alt="Cadance" className={styles.authLogo} />
                     <h1 className={styles.authTitle}>CADANCE ADMIN</h1>
                     <p className={styles.mutedText}>
                         Sign in with an authorized Google account to manage portfolio
@@ -639,7 +619,7 @@ const AdminDashboard = () => {
                         <FaGoogle />
                         <span>Continue with Google</span>
                     </button>
-                    <Link to="/" className={styles.backLink}>
+                    <Link href="/" className={styles.backLink}>
                         <FaArrowLeft /> Back to website
                     </Link>
                 </div>
@@ -656,9 +636,8 @@ const AdminDashboard = () => {
 
         return (
             <div className={styles.authShell}>
-                {helmetMeta}
                 <div className={styles.authCard}>
-                    <img src={logo} alt="Cadance" className={styles.authLogo} />
+                    <img src={logoSrc} alt="Cadance" className={styles.authLogo} />
                     <h1 className={styles.authTitle}>ACCESS DENIED</h1>
                     <p className={styles.mutedText}>
                         <strong>{user?.email || "Your account"}</strong> cannot access
@@ -679,8 +658,6 @@ const AdminDashboard = () => {
 
     return (
         <div className={styles.adminPage}>
-            {helmetMeta}
-
             {toast && (
                 <div
                     role="status"
@@ -702,7 +679,7 @@ const AdminDashboard = () => {
 
             <header className={styles.topBar}>
                 <div className={styles.brandGroup}>
-                    <img src={logo} alt="Cadance" className={styles.topLogo} />
+                    <img src={logoSrc} alt="Cadance" className={styles.topLogo} />
                     <div>
                         <h1 className={styles.pageTitle}>Portfolio Admin</h1>
                         <p className={styles.userEmail}>{user?.email || user?.name}</p>
@@ -710,7 +687,7 @@ const AdminDashboard = () => {
                 </div>
 
                 <div className={styles.topActions}>
-                    <Link to="/portfolio" className={styles.secondaryBtn}>
+                    <Link href="/portfolio" className={styles.secondaryBtn}>
                         View Portfolio
                     </Link>
                     <button
@@ -890,9 +867,7 @@ const AdminDashboard = () => {
                                                     onClick={() => handleDelete(project)}
                                                 >
                                                     <FaTrash />
-                                                    {deletingId === project.id
-                                                        ? "..."
-                                                        : "Delete"}
+                                                    {deletingId === project.id ? "..." : "Delete"}
                                                 </button>
                                             </div>
                                         </div>
@@ -949,14 +924,11 @@ const AdminDashboard = () => {
                             <label className={styles.field}>
                                 <span>Category</span>
                                 <select
-                                    value={
-                                        form.isArchitecture ? "architecture" : "product"
-                                    }
+                                    value={form.isArchitecture ? "architecture" : "product"}
                                     onChange={(e) =>
                                         setForm((p) => ({
                                             ...p,
-                                            isArchitecture:
-                                                e.target.value === "architecture",
+                                            isArchitecture: e.target.value === "architecture",
                                         }))
                                     }
                                 >
@@ -983,10 +955,7 @@ const AdminDashboard = () => {
                                     type="text"
                                     value={form.location}
                                     onChange={(e) =>
-                                        setForm((p) => ({
-                                            ...p,
-                                            location: e.target.value,
-                                        }))
+                                        setForm((p) => ({ ...p, location: e.target.value }))
                                     }
                                     placeholder="e.g. Izmir, TR"
                                 />
@@ -1064,7 +1033,6 @@ const AdminDashboard = () => {
                             </label>
                         </div>
 
-                        {/* Cloudinary Images Section */}
                         <div className={styles.mediaSection}>
                             <div className={styles.mediaHeader}>
                                 <h3>Cloudinary Images</h3>
@@ -1084,9 +1052,7 @@ const AdminDashboard = () => {
                                         onClick={() => fileInputRef.current?.click()}
                                     >
                                         <FaCloudArrowUp />
-                                        {isUploading
-                                            ? "Uploading..."
-                                            : "Upload to Cloudinary"}
+                                        {isUploading ? "Uploading..." : "Upload to Cloudinary"}
                                     </button>
                                 </div>
                             </div>
@@ -1123,15 +1089,13 @@ const AdminDashboard = () => {
                                             </span>
                                             <input
                                                 type="range"
-                                                min={-80}
-                                                max={20}
+                                                min={-50}
+                                                max={50}
                                                 value={form.imageYPosition}
                                                 onChange={(e) =>
                                                     setForm((p) => ({
                                                         ...p,
-                                                        imageYPosition: Number(
-                                                            e.target.value
-                                                        ),
+                                                        imageYPosition: Number(e.target.value),
                                                     }))
                                                 }
                                             />
@@ -1198,9 +1162,7 @@ const AdminDashboard = () => {
                                                         className={styles.iconBtn}
                                                         disabled={
                                                             idx ===
-                                                            form.projectPictureUrl
-                                                                .length -
-                                                                1
+                                                            form.projectPictureUrl.length - 1
                                                         }
                                                         onClick={() => moveImage(idx, 1)}
                                                         title="Move down"
@@ -1252,23 +1214,25 @@ const AdminDashboard = () => {
     );
 };
 
-const Admin = () => {
+const AdminClient = () => {
+    const [origin, setOrigin] = useState("");
+
+    useEffect(() => {
+        setOrigin(window.location.origin);
+    }, []);
+
     if (!AUTH0_DOMAIN || !AUTH0_CLIENT_ID) {
         return (
             <div className={styles.authShell}>
-                <Helmet>
-                    <title>Admin | Cadance Studio</title>
-                    <meta name="robots" content="noindex, nofollow" />
-                </Helmet>
                 <div className={styles.authCard}>
-                    <img src={logo} alt="Cadance" className={styles.authLogo} />
+                    <img src={logoSrc} alt="Cadance" className={styles.authLogo} />
                     <h1 className={styles.authTitle}>AUTH0 NOT CONFIGURED</h1>
                     <p className={styles.mutedText}>
-                        Add <code>VITE_AUTH0_DOMAIN</code> and{" "}
-                        <code>VITE_AUTH0_CLIENT_ID</code> to your <code>.env</code> file
-                        to enable admin sign-in.
+                        Add <code>NEXT_PUBLIC_AUTH0_DOMAIN</code> and{" "}
+                        <code>NEXT_PUBLIC_AUTH0_CLIENT_ID</code> to your environment
+                        variables to enable admin sign-in.
                     </p>
-                    <Link to="/" className={styles.backLink}>
+                    <Link href="/" className={styles.backLink}>
                         <FaArrowLeft /> Back to website
                     </Link>
                 </div>
@@ -1276,8 +1240,19 @@ const Admin = () => {
         );
     }
 
+    if (!origin) {
+        return (
+            <div className={styles.authShell}>
+                <div className={styles.authCard}>
+                    <img src={logoSrc} alt="Cadance" className={styles.authLogo} />
+                    <p className={styles.mutedText}>Loading...</p>
+                </div>
+            </div>
+        );
+    }
+
     const authorizationParams = {
-        redirect_uri: `${window.location.origin}/admin`,
+        redirect_uri: `${origin}/admin`,
         ...(AUTH0_AUDIENCE ? { audience: AUTH0_AUDIENCE } : {}),
     };
 
@@ -1296,5 +1271,4 @@ const Admin = () => {
     );
 };
 
-export default Admin;
-
+export default AdminClient;

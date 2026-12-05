@@ -1,9 +1,13 @@
+"use client";
+
 // DEPENDENCIES
 import { ProjectContext } from "../../context/ProjectContext";
-import { useContext } from 'react'
-import { Link } from 'react-router'
-import styles from "../../styles/About.module.css"
-import image from "../../assets/BlueGlassLogoPNG.png"
+import { useContext } from "react";
+import Link from "next/link";
+import styles from "../../styles/About.module.css";
+import image from "../../assets/BlueGlassLogoPNG.png";
+
+const imageSrc = typeof image === "string" ? image : image.src;
 
 const About = () => {
     const { selectedLanguage } = useContext(ProjectContext);
@@ -19,7 +23,7 @@ const About = () => {
                     Through our expertise in 3D modeling, photorealistic rendering, and parametric design processes, we craft innovative architectural narratives at every scale, from the conceptual phase to urban design.
                 </>
             ),
-            buttonText: "EXPLORE OUR PORTFOLIO"
+            buttonText: "EXPLORE OUR PORTFOLIO",
         },
         Türkçe: {
             subHeading: "Hoşgeldiniz",
@@ -31,16 +35,19 @@ const About = () => {
                     Uzmanlığımız olan 3D modelleme, fotogerçekçi render ve parametrik tasarım süreçlerimizle, konsept aşamasından kentsel tasarıma kadar her ölçekte yenilikçi mimari anlatılar kurguluyoruz.
                 </>
             ),
-            buttonText: "PORTFOLYOMUZU KEŞFEDİN"
-        }
+            buttonText: "PORTFOLYOMUZU KEŞFEDİN",
+        },
     };
 
     const currentLang = content[selectedLanguage] ? selectedLanguage : "English";
 
     return (
-        <section id='about' className={styles.aboutMainContainer}>
-
-            <img className={styles.aboutImage} src={image} alt="Cadance Studio mimari görselleştirme ve parametrik tasarım" />
+        <section id="about" className={styles.aboutMainContainer}>
+            <img
+                className={styles.aboutImage}
+                src={imageSrc}
+                alt="Cadance Studio mimari görselleştirme ve parametrik tasarım"
+            />
 
             <div className={styles.textDiv}>
                 <div className={styles.headingContainer}>
@@ -48,14 +55,13 @@ const About = () => {
                     <h2 className={styles.heading}>{content[currentLang].heading}</h2>
                 </div>
 
-                <p>
-                    {content[currentLang].description}
-                </p>
-                <Link to={"/portfolio"} className={styles.portfolioLinkButton}>{content[currentLang].buttonText}</Link>
+                <p>{content[currentLang].description}</p>
+                <Link href="/portfolio" className={styles.portfolioLinkButton}>
+                    {content[currentLang].buttonText}
+                </Link>
             </div>
+        </section>
+    );
+};
 
-        </section >
-    )
-}
-
-export default About
+export default About;

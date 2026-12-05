@@ -1,6 +1,8 @@
+"use client";
+
 import { useContext } from "react";
 import { ProjectContext } from "../../context/ProjectContext";
-import styles from "../../styles/References.module.css"
+import styles from "../../styles/References.module.css";
 
 const References = () => {
     const { selectedLanguage } = useContext(ProjectContext);
@@ -12,16 +14,20 @@ const References = () => {
         { id: 4, url: "https://res.cloudinary.com/dabmjz0xr/image/upload/v1788003231/Mavlu_h63k89.png", name: "Mavlu Mimarlık" },
         { id: 5, url: "https://res.cloudinary.com/dabmjz0xr/image/upload/v1788003397/Biop_um5o4d.png", name: "Biop Biotech" },
         { id: 6, url: "https://res.cloudinary.com/dabmjz0xr/image/upload/v1788003634/Alfa_cow7za.png", name: "Alfa Havuz ve İklimlendirme" },
-        { id: 7, url: "https://res.cloudinary.com/dabmjz0xr/image/upload/v1788003852/Iyonya_gvc3g3.png", name: "Iyonya Mühendislik" }
-    ]
+        { id: 7, url: "https://res.cloudinary.com/dabmjz0xr/image/upload/v1788003852/Iyonya_gvc3g3.png", name: "Iyonya Mühendislik" },
+    ];
 
     const referenceImages = [...originalImages, ...originalImages];
 
     return (
         <section className={styles.referencesContainer} id="references">
             <div className={styles.headerWrapper}>
-                <span className={styles.subHeading}>{selectedLanguage == "English" ? "Trusted Partners" : "İş Ortaklarımız"}</span>
-                <h2 className={styles.heading}>{selectedLanguage == "English" ? "Our Collaborations" : "Referanslar"}</h2>
+                <span className={styles.subHeading}>
+                    {selectedLanguage === "English" ? "Trusted Partners" : "İş Ortaklarımız"}
+                </span>
+                <h2 className={styles.heading}>
+                    {selectedLanguage === "English" ? "Our Collaborations" : "Referanslar"}
+                </h2>
             </div>
 
             <div className={styles.carouselTrack}>

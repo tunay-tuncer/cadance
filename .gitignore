@@ -7,10 +7,17 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies & Build
 node_modules
+.next
+out
 dist
 dist-ssr
+next-env.d.ts
+
+# Local env files
 *.local
+.env*.local
 
 # Editor directories and files
 .vscode/*

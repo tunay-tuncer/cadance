@@ -97,7 +97,7 @@
     left: 80%;
 }
 
-strong {
+.processMainContainer strong {
     color: var(--accent);
 }
 

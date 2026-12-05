@@ -1,14 +1,16 @@
-import loader1 from "../assets/loader/1.svg"
-import loader2 from "../assets/loader/2.svg"
-import loader3 from "../assets/loader/3.svg"
-import loader4 from "../assets/loader/4.svg"
+import loader1 from "../assets/loader/1.svg";
+import loader2 from "../assets/loader/2.svg";
+import loader3 from "../assets/loader/3.svg";
+import loader4 from "../assets/loader/4.svg";
+
+const toSrc = (asset) => (typeof asset === "string" ? asset : asset.src);
 
 function Loader() {
     return (
         <>
             <style>{`
                 .loaderOverlay {
-                    position: fixed; /* Sayfa kaydırılsa bile ekranın ortasında kalır */
+                    position: fixed;
                     top: 0;
                     left: 0;
                     width: 100vw;
@@ -19,8 +21,8 @@ function Loader() {
                 }
 
                 .loaderMainContainer {
-                    position: relative; 
-                    width: 180px; 
+                    position: relative;
+                    width: 180px;
                     aspect-ratio: 1;
                     display: flex;
                     align-items: center;
@@ -35,7 +37,7 @@ function Loader() {
                 }
 
                 .loader1 {
-                    transform-origin: center; 
+                    transform-origin: center;
                     animation: r1 2.25s infinite;
                     animation-delay: 0.5s;
                 }
@@ -50,11 +52,11 @@ function Loader() {
                     animation-delay: 0.5s;
                 }
 
-                @keyframes r1 { 
+                @keyframes r1 {
                     from { transform: translate(-50%, -50%) rotate(0deg); }
                     to { transform: translate(-50%, -50%) rotate(1turn); }
                 }
-                @keyframes l1 { 
+                @keyframes l1 {
                     from { transform: translate(-50%, -50%) rotate(0deg); }
                     to { transform: translate(-50%, -50%) rotate(-1turn); }
                 }
@@ -62,10 +64,10 @@ function Loader() {
 
             <div className="loaderOverlay">
                 <div className="loaderMainContainer">
-                    <img src={loader1} className="loader1" alt="L1" />
-                    <img src={loader2} className="loader2" alt="L2" />
-                    <img src={loader3} className="loader3" alt="L3" />
-                    <img src={loader4} className="loader4" alt="L4" />
+                    <img src={toSrc(loader1)} className="loader1" alt="L1" />
+                    <img src={toSrc(loader2)} className="loader2" alt="L2" />
+                    <img src={toSrc(loader3)} className="loader3" alt="L3" />
+                    <img src={toSrc(loader4)} className="loader4" alt="L4" />
                 </div>
             </div>
         </>
