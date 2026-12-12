@@ -18,9 +18,9 @@ const About = () => {
             heading: "CADANCE STUDIO",
             description: (
                 <>
-                    At <strong>Cadance</strong>, by blending architectural design with digital art, we create the most striking and realistic representations of spaces. Drawing inspiration from the concept of cadence in music, our approach treats every project as a rhythm, presenting form, function, and aesthetics in perfect harmony.
+                    <strong>Cadance</strong> is a multidisciplinary studio uniting architectural design, execution, and furniture design. From initial concept to final handover, we craft clean, functional, and timeless solutions in every detail.
                     <br /><br />
-                    Through our expertise in 3D modeling, photorealistic rendering, and parametric design processes, we craft innovative architectural narratives at every scale, from the conceptual phase to urban design.
+                    Across turnkey renovations, custom furniture, architectural consultancy, and 3D visualization, we shape your spaces from start to finish with a cohesive design language.
                 </>
             ),
             buttonText: "EXPLORE OUR PORTFOLIO",
@@ -30,9 +30,9 @@ const About = () => {
             heading: "CADANCE STÜDYO",
             description: (
                 <>
-                    <strong>Cadance</strong> olarak, mimari tasarımı dijital sanatla harmanlayarak mekanların en etkileyici ve gerçekçi temsillerini oluşturuyoruz. Müzikteki kadans kavramından ilham alan çalışma disiplinimiz, her projeyi bir ritimle ele alır; form, işlev ve estetiği kusursuz bir uyum içinde sunar.
+                    <strong>Cadance</strong>, mimari tasarım, uygulama ve mobilya tasarımını bir araya getiren çok disiplinli bir stüdyodur. Fikir aşamasından anahtar teslim sürece kadar her detayda yalın, işlevsel ve zamansız çözümler üretiyoruz.
                     <br /><br />
-                    Uzmanlığımız olan 3D modelleme, fotogerçekçi render ve parametrik tasarım süreçlerimizle, konsept aşamasından kentsel tasarıma kadar her ölçekte yenilikçi mimari anlatılar kurguluyoruz.
+                    Anahtar teslim tadilat, özel tasarım mobilya, mimari danışmanlık ve 3D görselleştirme alanlarında; mekanlarınızı baştan sona tutarlı bir tasarım diliyle şekillendiriyoruz.
                 </>
             ),
             buttonText: "PORTFOLYOMUZU KEŞFEDİN",
